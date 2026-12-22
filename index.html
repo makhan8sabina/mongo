@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NoSQL Quiz: Lectures 1–3</title>
+<meta name="claude:search" content="A multiple-choice quiz on NoSQL and MongoDB based on three lectures. Questions are in English with explanations in Kazakh, filtered by lecture, with scoring and a retry for mistakes.">
+<style>
+:root{color-scheme:light;--bg:#eef4f0;--card:#fff;--ink:#12271d;--mute:#55695e;--line:#c5d6cc;--acc:#176b45;--ok:#d5f0df;--no:#fbdcd8}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c16;--card:#172a21;--ink:#e6f2eb;--mute:#9db5a8;--line:#2f4a3c;--acc:#5fd197;--ok:#1f4d34;--no:#5a2b27}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c16;--card:#172a21;--ink:#e6f2eb;--mute:#9db5a8;--line:#2f4a3c;--acc:#5fd197;--ok:#1f4d34;--no:#5a2b27}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:620px;margin:auto;padding:16px}
+h1{font-size:1.4rem;margin:8px 0}
+h2{font-size:1.15rem}
+button{font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:11px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc)}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button[aria-pressed="true"]{border-color:var(--acc);background:var(--ok)}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;overflow-wrap:anywhere}
+.ok{background:var(--ok);border-color:var(--acc)}
+.no{background:var(--no)}
+.mute{color:var(--mute)}
+progress{width:100%;accent-color:var(--acc)}
+.ex{border-left:4px solid var(--acc);padding:4px 12px}
+</style>
+</head>
+<body>
+<main>
+<h1>NoSQL және MongoDB quiz</h1>
+<nav id="nav"></nav>
+<div id="app"></div>
+</main>
+<script>
+// Әр жол: [лекция, сұрақ, дұрыс жауап, қате, қате, қате, түсіндірме]
+const Q=[
+[1,"What does NoSQL mean?","Not Only SQL","No SQL at all","New SQL","Non-standard SQL","NoSQL «SQL жоқ» дегенді емес, Not Only SQL дегенді білдіреді."],
+[1,"What do NoSQL databases have in common?","They are non-relational","They use only tables","They all use SQL","They store only JSON","Ортақ қасиеті: relational емес."],
+[1,"When did the DotCom boom start NoSQL development?","2000–2005","1970–1980","1985–1995","2015–2020","2000–2005 жылдары жаңа scale шешімдері керек болды."],
+[1,"What happened around 2010?","Cloud adoption and DBaaS","The first RDBMS appeared","SQL was removed","The DotCom boom began","2010: cloud кеңінен қолданылып, DBaaS тарады."],
+[1,"How are most NoSQL databases built to scale?","Horizontally","Vertically only","They cannot scale","By adding columns","Horizontal scaling: жаңа серверлер қосу."],
+[1,"What simplifies data sharding in NoSQL?","A global unique key","A foreign key","A table join","A stored procedure","Global unique key деректі node-тарға бөлуді жеңілдетеді."],
+[1,"Which is the least complex NoSQL type?","Key-Value","Graph","Document","Column","Key-Value hashmap сияқты, ең қарапайым."],
+[1,"In a Key-Value database, the value is…","Opaque to the database","Always a table","Indexed by every field","A graph edge","База value ішін көрмейді, сондықтан сұраныс икемсіз."],
+[1,"Which use case is unsuitable for Key-Value?","Recommendation engine","Session storage","Shopping cart","User preferences","Many-to-many байланыстарға Key-Value қолайсыз."],
+[1,"Which formats do document databases typically use?","JSON or XML","CSV or TXT","PNG or JPG","EXE or DLL","Document әдетте JSON немесе XML."],
+[1,"Which is a suitable use case for document databases?","Event logging","Multi-document ACID banking","Strict tabular data","Graph traversal","Әр event жаңа document болады."],
+[1,"Column databases are great for…","Large amounts of sparse data","Traditional ACID transactions","Changing query patterns","Graph traversal","Sparse data: көп бағаны бос дерек."],
+[1,"At what level are column database writes atomic?","Row level","Database level","Cluster level","Table level","Лекция: read/write тек row деңгейінде atomic."],
+[1,"Which column feature helps with expiring data?","TTL","JOIN","Foreign key","Schema lock","TTL (time to live) уақыты өткен деректерге ыңғайлы."],
+[1,"What do graph databases store?","Nodes and edges","Rows and tables","Keys and blobs only","Files and folders","Entity = node, relationship = edge."],
+[1,"Why is sharding hard for graph databases?","Traversal across servers is slow","They have no data","They cannot use keys","They are not ACID","Node-тар бірнеше серверде болса, traversal қиындайды."],
+[2,"What is a database in MongoDB?","A physical container for collections","A single document","A field in a document","A query language","Database: collection-дардың физикалық контейнері."],
+[2,"Which command shows available databases?","show dbs","list db","use dbs","db.all()","mongosh ішінде show dbs."],
+[2,"Which command selects a database?","use myDB","open myDB","select myDB","db myDB","use <db> базаға ауысады."],
+[2,"Which operation can create a missing collection?","createIndex()","find()","deleteOne()","updateOne() without upsert","insertOne() және createIndex() collection құрады."],
+[2,"Which database name pair is not allowed together?","salesData and SalesData","sales and users","shop and blog","data1 and data2","Атауларды тек әріп регистрімен ажыратуға болмайды."],
+[2,"A database name must have fewer than…","64 characters","16 characters","128 characters","255 characters","64 таңбадан аз болуы керек."],
+[2,"Which collection name prefix is forbidden?","system.","user.","data.","my.","system. префиксі жүйеге арналған."],
+[2,"Do collections enforce a schema by default?","No","Yes, always","Only for numbers","Only on Windows","Бір collection-дағы document-тердің field-тері әртүрлі болуы мүмкін."],
+[2,"What is a document?","The basic unit of data","A group of databases","A server process","A type of index","Document: MongoDB-дегі негізгі дерек бірлігі."],
+[2,"What can a field value be?","Any BSON type","Only strings","Only numbers","Only flat values","Басқа document пен array де бола алады."],
+[2,"Which storage engine access is faster?","Memory","Files on disk","Both are equal","Network files","Memory жылдам, файлмен жұмыс баяу."],
+[2,"How does backend code talk to MongoDB Server?","Through drivers","Through HTML","Through CSS","Directly from the UI","Node.js, Java, Python driver-лері қолданылады."],
+[2,"Which method replaces a whole document?","replaceOne()","updateMany()","insertOne()","findOne()","replaceOne(filter, data) document-ті ауыстырады."],
+[2,"Which method deletes all matching documents?","deleteMany()","deleteOne()","dropOne()","removeField()","Many: сәйкес келгеннің бәрі."],
+[3,"Embedded data models are…","Denormalized","Always normalized","Schema-free tables","Encrypted","Байланысты дерек бір document ішінде."],
+[3,"What is a benefit of embedding?","One read for related data","No size limit","No duplication ever","Automatic backups","Бір операциямен бәрін аламыз."],
+[3,"When are references a good choice?","Complex many-to-many relations","Small contained data","Data always read together","One tiny address","Күрделі many-to-many үшін normalized модель."],
+[3,"Which stage performs a recursive graph search?","$graphLookup","$match","$sort","$limit","$graphLookup иерархия мен графты аралайды."],
+[3,"What is the maximum int32 value?","2,147,483,647","32,767","65,535","9,223,372,036,854,775,807","int32 шегі шамамен 2.1 миллиард."],
+[3,"Which gives exact decimal precision?","NumberDecimal","NumberInt","NumberLong","Boolean","Ақша сияқты дәл есепке NumberDecimal(\"12.99\")."],
+[3,"In the lecture, a plain number in the shell is stored as…","double","int64","string","decimal128","Лекция бойынша double. Ескерту: қазіргі mongosh кіші бүтін санды әдетте int32 етеді."],
+[3,"Which is a non-JSON BSON type?","ObjectId","String","Boolean","Array","ObjectId тек BSON-да бар."],
+[3,"Patron and one address, read together: best model?","Embed the address","Two databases","Reference with three queries","Copy patron into address","1-1 және бірге оқылады: embed."],
+[3,"What is the first step when modeling for MongoDB?","Identify the queries","Create 3rd normal form","Add joins","Shard the data","MongoDB-де алдымен query-лер, кейін schema."],
+[3,"What does projection {engine: 1} do?","Returns the engine field","Deletes the engine","Sorts by engine","Creates an index","Projection қай field қайтатынын таңдайды (_id де қайтады)."],
+[3,"Solution B of the social network gives…","Faster reads","Faster writes","Less storage","No duplication","Алдын ала жинақталған: оқу жылдам, жазу баяу."],
+[3,"Where do you avoid an unbounded array?","Publisher with many books","A car with four wheels","A user with two phones","An address object","Өсе беретін array орнына кітапта publisher_id сақта."],
+[3,"Cup-of-coffee writes in the case study are…","Non-critical, under 100 ms","Critical, under 1 ms","Daily batch only","Read operations","Лекция кестесі: <100ms, non-critical write."]
+];
+const app=document.getElementById('app'),nav=document.getElementById('nav');
+let list=[],i=0,score=0,wrong=[];
+const mix=a=>{a=[...a];for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;app.append(e);return e}
+function start(items){list=mix(items);i=0;score=0;wrong=[];show()}
+function show(){
+  app.textContent='';
+  if(i>=list.length){
+    el('h2',`Нәтиже: ${score} / ${list.length}`);
+    if(wrong.length)el('button','Қателерді қайталау').onclick=()=>start(wrong);
+    else el('p','Бәрі дұрыс. Емтиханға дайынсың 🏐');
+    return;
+  }
+  const q=list[i];
+  el('p',`Lecture ${q[0]}, сұрақ ${i+1} / ${list.length}, дұрыс: ${score}`,'mute');
+  const p=el('progress','');p.max=list.length;p.value=i;
+  el('h2',q[1]);
+  const btns=mix([2,3,4,5]).map((n,k)=>{const b=el('button',`${'ABCD'[k]}. ${q[n]}`,'opt');b.dataset.ok=n===2?1:'';b.onclick=()=>pick(b);return b});
+  function pick(b){
+    btns.forEach(x=>{x.disabled=true;if(x.dataset.ok)x.classList.add('ok')});
+    if(b.dataset.ok)score++;else{b.classList.add('no');wrong.push(q)}
+    el('p',(b.dataset.ok?'Дұрыс! ':'Қате. ')+q[6],'ex');
+    el('button','Келесі сұрақ').onclick=()=>{i++;show();scrollTo(0,0)};
+  }
+}
+['Барлығы','Lecture 1','Lecture 2','Lecture 3'].forEach((name,n)=>{
+  const b=document.createElement('button');b.textContent=name;nav.append(b);
+  b.onclick=()=>{[...nav.children].forEach(x=>x.setAttribute('aria-pressed',x===b));start(n?Q.filter(q=>q[0]===n):Q)};
+});
+nav.firstChild.click();
+</script>
+</body>
+</html>
